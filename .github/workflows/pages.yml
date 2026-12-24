@@ -1,0 +1,46 @@
+name: Publish relief atlas
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch and verify the static website
+        env:
+          ARCHIVE: https://github.com/ffengtian-git/china-3d-map/releases/download/v1.0.0/china-relief-atlas.zip
+          DIGEST: 69104f4d718736885afdc34006edff90570908d03bbfbfeab6d7c16e174a5b03
+        run: |
+          set -euo pipefail
+          curl -fLsS --retry 3 --output atlas.zip "$ARCHIVE"
+          echo "$DIGEST  atlas.zip" | sha256sum -c -
+          unzip -q atlas.zip -d site
+          for f in index.html 3d.html history.html beifa.html; do test -s "site/public/$f"; done
+          test -d site/public/assets
+          echo "Published files: $(find site/public -type f | wc -l)"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site/public
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: publish
+        uses: actions/deploy-pages@v4
