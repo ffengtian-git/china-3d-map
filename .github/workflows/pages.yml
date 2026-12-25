@@ -18,15 +18,20 @@ jobs:
     steps:
       - name: Fetch and verify the static website
         env:
-          ARCHIVE: https://github.com/ffengtian-git/china-3d-map/releases/download/v1.0.0/china-relief-atlas.zip
-          DIGEST: 69104f4d718736885afdc34006edff90570908d03bbfbfeab6d7c16e174a5b03
+          ARCHIVE: https://github.com/ffengtian-git/china-3d-map/releases/download/v1.1.0/china-relief-atlas.zip
+          DIGEST: db396358c282535f98ebfae9705e2d255a5276d102a20ced048982aa55e39118
         run: |
           set -euo pipefail
           curl -fLsS --retry 3 --output atlas.zip "$ARCHIVE"
           echo "$DIGEST  atlas.zip" | sha256sum -c -
           unzip -q atlas.zip -d site
-          for f in index.html 3d.html history.html beifa.html; do test -s "site/public/$f"; done
+          for f in index.html 3d.html history.html beifa.html course.html; do test -s "site/public/$f"; done
           test -d site/public/assets
+          (cd site && sha256sum --quiet -c SHA256SUMS)
+          test "$(find site/public/assets -type f -path '*/course/*.bin' -size +0c | wc -l)" -eq 100
+          for voice in m f; do
+            test "$(find site/public/assets -type f -path "*/narration/$voice/*.mp3" -size +0c | wc -l)" -eq 402
+          done
           echo "Published files: $(find site/public -type f | wc -l)"
       - uses: actions/upload-pages-artifact@v4
         with:
