@@ -18,8 +18,8 @@ jobs:
     steps:
       - name: Fetch and verify the static website
         env:
-          ARCHIVE: https://github.com/ffengtian-git/china-3d-map/releases/download/v1.1.0/china-relief-atlas.zip
-          DIGEST: db396358c282535f98ebfae9705e2d255a5276d102a20ced048982aa55e39118
+          ARCHIVE: https://github.com/ffengtian-git/china-3d-map/releases/download/v1.1.1/china-relief-atlas.zip
+          DIGEST: 3acccb9fd96930f62e957ea87ba05200aa55716fb420fa6ed1f77e53985f0f60
         run: |
           set -euo pipefail
           curl -fLsS --retry 3 --output atlas.zip "$ARCHIVE"
