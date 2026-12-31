@@ -18,19 +18,21 @@ jobs:
     steps:
       - name: Fetch and verify the static website
         env:
-          ARCHIVE: https://github.com/ffengtian-git/china-3d-map/releases/download/v1.1.1/china-relief-atlas.zip
-          DIGEST: 3acccb9fd96930f62e957ea87ba05200aa55716fb420fa6ed1f77e53985f0f60
+          ARCHIVE: https://github.com/ffengtian-git/china-3d-map/releases/download/v2.0.0/china-relief-atlas.zip
+          DIGEST: "cb584fc96ff64900997361e523f03b689576da15552e90c68aeb1815aa786085"
         run: |
           set -euo pipefail
           curl -fLsS --retry 3 --output atlas.zip "$ARCHIVE"
           echo "$DIGEST  atlas.zip" | sha256sum -c -
-          unzip -q atlas.zip -d site
-          for f in index.html 3d.html history.html beifa.html course.html; do test -s "site/public/$f"; done
-          test -d site/public/assets
+          python3 -m zipfile -e atlas.zip site
           (cd site && sha256sum --quiet -c SHA256SUMS)
-          test "$(find site/public/assets -type f -path '*/course/*.bin' -size +0c | wc -l)" -eq 100
-          for voice in m f; do
-            test "$(find site/public/assets -type f -path "*/narration/$voice/*.mp3" -size +0c | wc -l)" -eq 402
+          test "$(find site/public -type f | wc -l)" -eq 5227
+          for f in index.html 3d.html history.html beifa.html course.html; do test -s "site/public/$f"; done
+          maps=site/public/山河图志资源
+          for f in history.html history-engine.js history-compare.js history-borders.js terrain.html terrain/app.js; do test -s "$maps/$f"; done
+          test "$(find "$maps/terrain/course" -type f -name '*.js' -size +0c | wc -l)" -eq 100
+          for voice in 百讲开场 百讲旁白/0 百讲旁白/1; do
+            test "$(find "site/public/$voice" -type f -name '*.mp3' -size +0c | wc -l)" -eq 402
           done
           echo "Published files: $(find site/public -type f | wc -l)"
       - uses: actions/upload-pages-artifact@v4
